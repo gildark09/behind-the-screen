@@ -237,6 +237,7 @@ async function initFirebase() {
   try { await loadScript(FB + 'firebase-app-compat.js'); await loadScript(FB + 'firebase-database-compat.js'); if (!firebase.apps.length) firebase.initializeApp(CONFIG.firebase); fdb = firebase.database(); return fdb; }
   catch (e) { console.warn(e); return null; }
 }
+addEventListener('hashchange', () => location.reload());
 if (location.hash === '#vote') voterView(); else presenterView();
 
 /* ================= PHONE VOTE VIEW ================= */
