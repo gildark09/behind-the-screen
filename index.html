@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behind the Screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Crimson+Text:ital@1&family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic, muted, matches the rendered film (Anton titles, Poppins body)
+   IDEA: a cinema screen that pauses for a game-show style audience vote
+   PICTURE: the film itself, 16:9, with the vote overlaid on the frozen last frame
+   COLOUR and TYPE: near-black, warm cream text, film accents (coral A / amber B)
+   LAYOUT: presenter = screen + slim control bar; phone = one column, two big buttons */
+:root{--bg:#0d0d12;--ink:#f3efe8;--a:#4f7fbf;--b:#c98a3c;--acc:#ffb98c;--u:12px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Poppins",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+#stageBox{flex:1;display:grid;place-items:center;min-height:0}
+#stage{position:relative;width:960px;height:540px;background:#000;overflow:hidden}
+#stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#note{position:absolute;top:2%;right:2%;background:#000c;color:var(--acc);font-size:calc(var(--u)*1.1);padding:.4em .8em;border-radius:.4em;max-width:45%;z-index:5}
+/* decision overlay: sits on top of the frozen frame */
+#dec{position:absolute;inset:0;background:linear-gradient(to top,rgba(6,6,10,.86) 0%,rgba(6,6,10,.55) 38%,rgba(6,6,10,.08) 70%,rgba(6,6,10,0) 100%);pointer-events:none}
+#dec .head{position:absolute;left:4%;bottom:40%}
+#dec .head span{display:inline-block;font-family:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:600;letter-spacing:.12em;font-size:calc(var(--u)*1.2);color:#3b2f2c;background:#ffe3a6;border-radius:99px;padding:.15em .8em;margin-bottom:.4em}
+#dec h2{margin:0;font-family:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:700;font-size:calc(var(--u)*3.6);line-height:1;text-shadow:0 .06em .3em #000a}
+#dec .opts{position:absolute;left:4%;right:20%;bottom:8%;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.4)}
+.opt{position:relative;display:flex;align-items:center;gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.2) calc(var(--u)*2.2) calc(var(--u)*1.2) calc(var(--u)*1.2);border-radius:calc(var(--u)*4);background:#fffaf2;color:#3b2f2c;border:calc(var(--u)*.35) solid var(--c);box-shadow:0 calc(var(--u)*.5) 0 var(--cd),0 calc(var(--u)*1.2) calc(var(--u)*2.4) rgba(0,0,0,.35);animation:cardIn .7s cubic-bezier(.3,1.6,.5,1) both,float 3.2s ease-in-out .8s infinite;transition:transform .4s,opacity .4s,filter .4s}
+.opt.a{--c:#8ccdf7;--cd:#5ea9dc;--ct:#2f78b4}.opt.b{--c:#ffbf96;--cd:#f0966a;--ct:#c4632f;animation-delay:.12s,1.4s}
+.opt .let{flex:none;width:calc(var(--u)*5.6);height:calc(var(--u)*5.6);border-radius:50%;background:var(--c);box-shadow:inset 0 calc(var(--u)*-.4) 0 var(--cd);display:grid;place-items:center;font-family:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:700;font-size:calc(var(--u)*3.4);color:#fff;text-shadow:0 .06em 0 var(--cd)}
+.opt .txt{flex:1;min-width:0;padding-right:calc(var(--u)*2.6)}
+.opt h3{margin:0;font-family:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:600;font-size:calc(var(--u)*2.6);line-height:1.05;color:#3b2f2c}
+.opt .meta{display:flex;align-items:center;gap:calc(var(--u)*.8);margin-top:calc(var(--u)*.7)}
+.opt .bar{flex:1;height:calc(var(--u)*1.1);background:#f1e6d8;border-radius:99px;overflow:hidden}
+.opt .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--c) 0 calc(var(--u)*.8),var(--cd) calc(var(--u)*.8) calc(var(--u)*1.6));border-radius:99px;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.opt .cnt{flex:none;min-width:calc(var(--u)*3);padding:0 calc(var(--u)*.7);height:calc(var(--u)*2.2);border-radius:99px;background:var(--c);color:#fff;font-family:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:700;font-size:calc(var(--u)*1.4);display:grid;place-items:center}
+.opt .stk{position:absolute;top:calc(var(--u)*-2.2);right:calc(var(--u)*1.4);width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);border-radius:50%;background:#fff;border:calc(var(--u)*.3) solid var(--c);display:grid;place-items:center;color:var(--ct);transform:rotate(12deg);box-shadow:0 calc(var(--u)*.3) calc(var(--u)*.8) rgba(0,0,0,.25)}
+.opt.b .stk{transform:rotate(-10deg)}
+.opt .stk svg{width:66%;height:66%}
+.opt.win{transform:scale(1.06) rotate(-1deg);animation:none;box-shadow:0 calc(var(--u)*.5) 0 var(--cd),0 0 calc(var(--u)*3.5) var(--c)}
+.opt.lose{opacity:.35;filter:saturate(.4);transform:scale(.95);animation:none}
+@keyframes cardIn{from{opacity:0;transform:translateY(calc(var(--u)*4)) scale(.85)}}
+@keyframes float{50%{transform:translateY(calc(var(--u)*-.5))}}
+.qrcol{position:absolute;right:3%;bottom:8%;width:14%;background:#fffaf2;color:#3b2f2c;border-radius:calc(var(--u)*1.6);border:calc(var(--u)*.3) solid #ffe3a6;padding:calc(var(--u)*.8);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.3);text-align:center}
+.qrcol b{font-family:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:700;font-size:calc(var(--u)*1.4);line-height:1}
+#qr{width:100%;aspect-ratio:1;display:grid;place-items:center;font-size:calc(var(--u)*.9)}
+#qr img,#qr canvas{width:100%!important;height:auto!important;image-rendering:pixelated}
+#decStatus{position:absolute;right:3%;bottom:2.2%;font-weight:500;font-size:calc(var(--u)*1.1);color:#cfc9bf;text-align:right}
+#winBanner{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);font-family:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:700;font-size:calc(var(--u)*5);color:#3b2f2c;background:#fffaf2;border:calc(var(--u)*.4) solid var(--wc);border-radius:99px;padding:.15em .9em;box-shadow:0 calc(var(--u)*.5) 0 var(--wc),0 calc(var(--u)*1.5) calc(var(--u)*3) rgba(0,0,0,.4);white-space:nowrap;animation:pop .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+/* cards */
+.card{position:absolute;inset:0;background:#050507;display:grid;place-items:center;text-align:center;padding:5%}
+.card h1{font-family:"Anton";font-weight:400;font-size:calc(var(--u)*7);line-height:1;margin:0 0 .2em;text-shadow:0 0 calc(var(--u)*2.4) #78c8ff}
+.card p{font-size:calc(var(--u)*1.6);letter-spacing:.4em;margin:.2em 0;color:#c8d2e6}
+.card .go{display:inline-block;margin-top:calc(var(--u)*3);border:2px solid #f3efe8;font-weight:700;letter-spacing:.2em;font-size:calc(var(--u)*1.6);padding:.5em 1.6em}
+.card small{display:block;margin-top:calc(var(--u)*2);font-size:calc(var(--u)*1.1);color:#9a9aa6;letter-spacing:.02em}
+#start{cursor:pointer}
+/* control bar */
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 10px;background:#15151c;border-top:1px solid #262630}
+#bar button,#bar select{min-height:40px;padding:6px 12px;border-radius:8px;border:0;background:#2a2a36;color:#fff;font-weight:500;font-size:14px}
+#bar button:hover{background:#363645}
+#bar button:focus-visible,#bar select:focus-visible,.vbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#bar .sep{width:1px;height:28px;background:#33333f}
+#bPA{background:var(--a)!important}#bPB{background:var(--b)!important}#bEnd{background:#3d7a6c!important}
+#bPlay{background:#b5544a!important;min-width:84px}
+#votes{font-weight:700;font-size:14px;white-space:nowrap}
+#conn{font-size:13px;white-space:nowrap;color:#aab}
+#conn i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#777;margin-right:5px}
+#conn.ok i{background:#3ddc84}#conn.bad i{background:#ff5d5d}
+body.nobar #bar{display:none}
+/* settings */
+#set{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:10;padding:16px}
+#set .card2{background:#f6f3ee;color:#1b1b22;border-radius:12px;width:min(680px,100%);max-height:90vh;overflow:auto;padding:22px 24px}
+#set h2{font-family:"Anton";font-weight:400;margin:0 0 6px;font-size:30px}
+#set h3{margin:18px 0 4px;font-size:18px}
+#set label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
+#set input,#set select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid #d6d2ca;border-radius:8px;background:#fff}
+#set .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#set .row button{min-height:42px;padding:8px 14px;border-radius:8px;border:0;background:#2a2a36;color:#fff;font-weight:500}
+#set .muted{color:#5b5e6a;font-size:14px;margin:4px 0}
+#set table{width:100%;border-collapse:collapse;font-size:13px}
+#set td{border-top:1px solid #e3dfd7;padding:4px 6px;vertical-align:top}
+#prog{font-weight:700;font-size:14px;margin-top:8px}
+/* phone voter */
+body.voter{overflow:auto}
+#voter{min-height:100vh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:18px 16px 28px}
+#voter header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;border-left:4px solid var(--acc);padding-left:10px}
+#voter header b{font-family:"Anton";font-weight:400;font-size:26px;letter-spacing:.02em}
+#voter header span{font-size:13px;color:#aab;letter-spacing:.2em}
+.vwait{flex:1;display:grid;place-items:center;text-align:center;padding:30px 10px}
+.vwait h2{font-family:"Anton";font-weight:400;font-size:38px;line-height:1.05;margin:14px 0 6px;letter-spacing:.01em}
+.vwait p{color:#c4c0b8;margin:0}
+.dots i{display:inline-block;width:10px;height:10px;margin:0 5px;border-radius:50%;background:var(--acc);animation:bob 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bob{50%{opacity:.25}}
+.vq{font-family:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:700;font-size:30px;line-height:1.05;margin:0 0 18px}
+.vsub{color:#aab;margin:0 0 14px;font-size:15px}
+.vbtn{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:4px solid var(--c);border-radius:28px;padding:14px 18px 14px 14px;margin:0 0 16px;background:#fffaf2;color:#3b2f2c;position:relative;min-height:104px;box-shadow:0 6px 0 var(--cd);transition:transform .15s}
+.vbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--cd)}
+.vbtn.a{--c:#8ccdf7;--cd:#5ea9dc}.vbtn.b{--c:#ffbf96;--cd:#f0966a}
+.vbtn .l{flex:none;width:64px;height:64px;border-radius:50%;background:var(--c);box-shadow:inset 0 -4px 0 var(--cd);display:grid;place-items:center;font-family:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:700;font-size:36px;color:#fff}
+.vbtn .t{display:block;font-family:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:600;font-size:26px;line-height:1.1}
+.vbtn.on{box-shadow:0 6px 0 var(--cd),0 0 0 6px #ffe3a6}
+.vbtn.off{opacity:.5}
+.vbtn .ck{position:absolute;top:-12px;right:16px;background:#ffe3a6;color:#3b2f2c;font-family:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:600;font-size:14px;border-radius:99px;padding:2px 12px}
+.vok{background:#1d2a24;color:#9fe0bc;border-radius:8px;padding:10px 14px;font-weight:500;text-align:center}
+.verr{background:#2e1c20;color:#ffb3bd;border-radius:8px;padding:10px 14px;font-weight:500;margin-top:10px}
+@media (prefers-reduced-motion:reduce){.dots i,#winBanner,.opt{animation:none}}
+</style>
+</head>
+<body>
+<div id="wrap" class="hidden">
+  <div id="stageBox">
+    <div id="stage">
+      <video id="vid" playsinline preload="auto"></video>
+      <div id="dec" class="hidden">
+        <div class="head"><span id="decPill">DECISION #1</span><h2>What should Alex do?</h2></div>
+        <div class="opts">
+          <div class="opt a" id="optA"><div class="let">A</div><div class="txt"><h3 id="aT"></h3><div class="meta"><div class="bar"><i id="aBar"></i></div><span class="cnt" id="aCnt">0</span></div></div><div class="stk"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="6" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M24 32c-6-4-8.5-7-8.5-10a4.2 4.2 0 0 1 8.5-1 4.2 4.2 0 0 1 8.5 1c0 3-2.5 6-8.5 10z" fill="currentColor"/></svg></div></div>
+          <div class="opt b" id="optB"><div class="let">B</div><div class="txt"><h3 id="bT"></h3><div class="meta"><div class="bar"><i id="bBar"></i></div><span class="cnt" id="bCnt">0</span></div></div><div class="stk"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 21v-5a9 9 0 0 1 18 0v5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><rect x="8" y="20" width="32" height="23" rx="8" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M24 38c-5-3.2-7.2-5.6-7.2-8.2a3.6 3.6 0 0 1 7.2-1 3.6 3.6 0 0 1 7.2 1c0 2.6-2.2 5-7.2 8.2z" fill="currentColor"/></svg></div></div>
+        </div>
+        <div class="qrcol"><b>Scan to vote</b><div id="qr"></div></div>
+        <div id="decStatus"></div>
+        <div id="winBanner" class="hidden"></div>
+      </div>
+      <div id="endc" class="card hidden"><div><h1>THANK YOU</h1><p>THE CHOICES YOU MADE</p><small id="endChoice"></small></div></div>
+      <div id="start" class="card"><div><h1>BEHIND THE SCREEN</h1><p>THE CHOICES THAT DEFINE ME</p><span class="go">CLICK TO START</span>
+        <small>Space play/pause · → skip line · R restart scene · F fullscreen · H hide controls · A / B pick · E end vote</small></div></div>
+      <div id="note" class="hidden"></div>
+    </div>
+  </div>
+  <div id="bar">
+    <button id="bPlay">Play</button>
+    <button id="bSkip">Skip line</button>
+    <button id="bRestart">Restart scene</button>
+    <span class="sep"></span>
+    <button id="bEnd">End vote</button>
+    <button id="bPA">Pick A</button>
+    <button id="bPB">Pick B</button>
+    <span id="votes">A 0 · B 0</span>
+    <span class="sep"></span>
+    <select id="jump" aria-label="Jump to scene"></select>
+    <button id="bSet">Settings</button>
+    <button id="bFull">Fullscreen</button>
+    <span id="conn"><i></i>Phones: not set up</span>
+  </div>
+</div>
+
+<div id="set" class="hidden"><div class="card2">
+  <h2>SETTINGS</h2>
+  <p class="muted">Saved only in this browser. Your API key never goes into the file.</p>
+  <h3>Character voices (ElevenLabs)</h3>
+  <p class="muted">Without a key the film plays with music, sound effects and subtitles only.</p>
+  <label for="sKey">ElevenLabs API key</label>
+  <input id="sKey" type="password" autocomplete="off" placeholder="sk_...">
+  <label for="sModel">Voice model</label>
+  <select id="sModel"><option value="eleven_multilingual_v2">Multilingual v2 (reliable)</option><option value="eleven_v3">Eleven v3 (most expressive)</option><option value="eleven_flash_v2_5">Flash v2.5 (cheapest)</option></select>
+  <div class="row"><button id="sSave">Save</button><button id="sPrep">Prepare all voices</button><button id="sClose">Close</button></div>
+  <div id="prog" class="muted"></div>
+  <p class="muted" id="sChars"></p>
+  <h3>Phone voting</h3>
+  <p class="muted" id="sFb"></p>
+  <label for="sUrl">Vote link used for the QR code</label>
+  <input id="sUrl" type="url" placeholder="https://yourname.github.io/behind-the-screen/#vote">
+  <div class="row"><button id="sUrlSave">Save link</button><button id="sCopy">Copy link</button></div>
+  <h3>Line list</h3>
+  <details><summary>Show all lines</summary><table id="sLines"></table></details>
+</div></div>
+
+<div id="voter" class="hidden"><header><b>BEHIND THE SCREEN</b><span>AUDIENCE VOTE</span></header><div id="vmain"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ===== 1) SETUP: paste your Firebase web config here (leave null for presenter-only voting) ===== */
+const CONFIG = {
+  firebase: {
+    apiKey: "AIzaSyAKvjQivsY9WXIJ1LDV1OEONfSgr6c0C7E",
+    authDomain: "behind-the-screen-vote.firebaseapp.com",
+    databaseURL: "https://behind-the-screen-vote-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "behind-the-screen-vote",
+    storageBucket: "behind-the-screen-vote.firebasestorage.app",
+    messagingSenderId: "306685503763",
+    appId: "1:306685503763:web:a4d279b41584cf3a48d2e6"
+  },
+  videoDir: 'videos/'
+};
+/* ===== 2) VOICES: one ElevenLabs voice per character ===== */
+const CAST = {
+  alex: {name: 'Alex', el: 'FGY2WhTYpPnrIDTdsKH5'},      // Laura
+  narr: {name: 'Narrator', el: 'CwhRBWXzGAHq8TQ4Fs17'},  // Roger
+  mia: {name: 'Mia', el: 'cgSgspJ2msm6clMCkdW9'},        // Jessica
+  sam: {name: 'Sam', el: 'bIHbv24MWmeRgasZH58o'},        // Will
+  mother: {name: 'Mother', el: 'XrExE9yKIg1WjnnlVkGX'},  // Matilda
+  classmate: {name: 'Classmate', el: 'TX3LPaxmHKxFdv7VOQHJ'}, // Liam
+  group: {name: 'Group chat', el: 'IKne3meq5aSn9XLyUdCD'}    // Charlie
+};
+/* ===== 3) FILM: segments rendered by the engine, with each line's timing ===== */
+const SEGS = {"s1": {"file": "s1.mp4", "duration": 137.958, "lines": [{"id": "1.01-1", "who": "alex", "text": "Okay. Focus. I have three assignments, two quizzes, and one existential crisis. But I can do this.", "start": 1.6, "dur": 6.084}, {"id": "1.03-1", "who": "alex", "text": "One notification. Just one. Then back to studying.", "start": 10.883, "dur": 3.181}, {"id": "1.06-1", "who": "alex", "text": "Wait... WHAT?! I was just checking one notification!", "start": 22.45, "dur": 3.181}, {"id": "1.07-1", "who": "alex", "text": "Six hours and forty-two minutes?!", "start": 26.925, "dur": 2.213}, {"id": "1.08-1", "who": "alex", "text": "Honestly, that's impressive. Not academically, but impressive.", "start": 29.925, "dur": 2.858}, {"id": "1.10-1", "who": "narr", "text": "Meet Alex. A college student, a future professional, and a person who has somehow spent more time scrolling than sleeping properly during exam week.", "start": 36.883, "dur": 9.827}, {"id": "1.11-1", "who": "narr", "text": "Like many students, Alex uses the digital world to connect, express, entertain, learn, and occasionally escape from responsibilities.", "start": 47.425, "dur": 7.645}, {"id": "1.12-1", "who": "narr", "text": "But the digital world isn't just about what we do. It's also about how we see ourselves.", "start": 55.758, "dur": 7.282}, {"id": "1.13-1", "who": "narr", "text": "Today, Alex will face four decisions. And YOU will help make them.", "start": 63.925, "dur": 5.464}, {"id": "2.03-1", "who": "alex", "text": "Award? Beach? Perfect notes? Productive day?!", "start": 87.617, "dur": 2.535}, {"id": "2.05-1", "who": "alex", "text": "My productive day consisted of opening my laptop and emotionally preparing to open my laptop.", "start": 94.55, "dur": 5.439}, {"id": "2.06-1", "who": "alex", "text": "Everyone's doing something amazing. Maybe I should post something too.", "start": 100.883, "dur": 3.826}, {"id": "2.08-1", "who": "alex", "text": "If I make this look impressive enough, maybe people will think I'm doing great!", "start": 110.508, "dur": 5.116}, {"id": "2.10-1", "who": "narr", "text": "Alex wants to feel proud and recognized. Sharing achievements can be a form of self-expression. But when we start comparing ourselves with others, our sense of worth can become tied to online reactions.", "start": 119.842, "dur": 13.1}, {"id": "2.11-1", "who": "narr", "text": "So, what should Alex do?", "start": 133.633, "dur": 2.918}]}, "s2a": {"file": "s2a.mp4", "duration": 35.042, "lines": [{"id": "21.01-1", "who": "alex", "text": "Oh! Likes! Comments! Someone said, \"Congratulations!\" This is what success feels like!", "start": 0.6, "dur": 4.471}, {"id": "21.04-1", "who": "alex", "text": "Wait... why did the likes stop?", "start": 11.758, "dur": 2.535}, {"id": "21.06-1", "who": "alex", "text": "Hello? Anyone? The internet is closed?!", "start": 18.3, "dur": 2.535}, {"id": "21.07-1", "who": "narr", "text": "Sharing achievements can help us celebrate, connect, and express ourselves. But when our happiness depends too heavily on reactions, we may begin seeking validation instead of appreciating our own progress.", "start": 22.233, "dur": 12.009}]}, "s2b": {"file": "s2b.mp4", "duration": 28.875, "lines": [{"id": "22.02-1", "who": "alex", "text": "You know what? I'm proud of this. No audience required.", "start": 3.092, "dur": 3.826}, {"id": "22.04-1", "who": "alex", "text": "My reward? This suspiciously affordable snack.", "start": 10.383, "dur": 2.535}, {"id": "22.05-1", "who": "narr", "text": "Celebrating privately can strengthen our sense of self-worth without relying on outside approval. But not posting doesn't automatically make someone more confident, either. What matters is understanding WHY we share and how we feel about ourselves.", "start": 13.9, "dur": 14.191}]}, "l1": {"file": "l1.mp4", "duration": 6.0, "lines": []}, "s3": {"file": "s3.mp4", "duration": 43.917, "lines": [{"id": "3.03-1", "who": "alex", "text": "What?! Why is that photo here?!", "start": 7.992, "dur": 2.535}, {"id": "3.04-1", "who": "alex", "text": "I look like I haven't seen sunlight since enrollment!", "start": 11.642, "dur": 3.503}, {"id": "3.05-1", "who": "alex", "text": "Okay. That's enough.", "start": 16.425, "dur": 1.568}, {"id": "3.06-1", "who": "alex", "text": "I could call them out in front of everyone. They posted it publicly, after all.", "start": 18.883, "dur": 5.439}, {"id": "3.07-1", "who": "alex", "text": "Or I could talk to them privately first.", "start": 25.133, "dur": 3.181}, {"id": "3.08-1", "who": "alex", "text": "Public confrontation or private conversation? Why does adulting have so many choices?", "start": 29.133, "dur": 4.471}, {"id": "3.09-1", "who": "narr", "text": "Alex has a right to ask for the photo to be removed. But how should Alex address the situation?", "start": 34.508, "dur": 8.009}]}, "s3a": {"file": "s3a.mp4", "duration": 35.542, "lines": [{"id": "31.01-1", "who": "alex", "text": "Please remove that photo. I didn't give permission for it to be posted. It's embarrassing, and I don't appreciate it.", "start": 0.5, "dur": 7.052}, {"id": "31.03-1", "who": "classmate", "text": "Oh. Sorry, I thought everyone would find it funny. I'll take it down.", "start": 11.55, "dur": 4.794}, {"id": "31.05-1", "who": "alex", "text": "Well... that was uncomfortable.", "start": 19.75, "dur": 1.89}, {"id": "31.06-1", "who": "narr", "text": "Speaking up publicly can help set boundaries and make others aware that certain behavior is unacceptable. However, public confrontation can also create tension. The goal should be accountability, not humiliation.", "start": 22.733, "dur": 12.009}]}, "s3b": {"file": "s3b.mp4", "duration": 34.833, "lines": [{"id": "32.01-1", "who": "alex", "text": "Hey, can you please take down that photo? I didn't really feel comfortable with it being posted.", "start": 0.5, "dur": 6.084}, {"id": "32.02-1", "who": "classmate", "text": "Oh, my bad! I didn't think you'd mind. I'll delete it now.", "start": 7.9, "dur": 4.471}, {"id": "32.04-1", "who": "alex", "text": "Okay. Crisis handled. My dignity has been temporarily restored.", "start": 15.692, "dur": 3.503}, {"id": "32.05-1", "who": "narr", "text": "A private conversation can give people the chance to understand and correct their behavior without unnecessary conflict. But if the behavior continues or others are affected, speaking up publicly or seeking help may become necessary.", "start": 20.192, "dur": 13.827}]}, "l2": {"file": "l2.mp4", "duration": 6.0, "lines": []}, "s4": {"file": "s4.mp4", "duration": 50.708, "lines": [{"id": "4.03-1", "who": "alex", "text": "I need peace. I need focus. I need to stop being available to the entire population.", "start": 8.092, "dur": 5.761}, {"id": "4.04-1", "who": "alex", "text": "My screen time report is starting to look like a full-time job.", "start": 15.033, "dur": 4.471}, {"id": "4.05-1", "who": "alex", "text": "Digital detox. No distractions. No notifications. Just me and my academic suffering.", "start": 20.3, "dur": 4.471}, {"id": "4.06-1", "who": "group", "text": "Reminder! We need to finalize the presentation tonight. Please check the updated files.", "start": 26.175, "dur": 4.794}, {"id": "4.07-1", "who": "alex", "text": "Oh, right. I actually have responsibilities.", "start": 31.758, "dur": 2.535}, {"id": "4.09-1", "who": "narr", "text": "Alex wants to improve focus and well-being. But complete disconnection might interfere with academic responsibilities and communication.", "start": 38.383, "dur": 7.282}, {"id": "4.10-1", "who": "narr", "text": "So, what should Alex do?", "start": 46.383, "dur": 2.918}]}, "s4a": {"file": "s4a.mp4", "duration": 33.833, "lines": [{"id": "41.02-1", "who": "alex", "text": "Finally. Silence. Peace. The sound of my brain recovering.", "start": 5.183, "dur": 3.503}, {"id": "41.04-1", "who": "alex", "text": "Oh no. The group project!", "start": 12.7, "dur": 2.213}, {"id": "41.05-1", "who": "alex", "text": "Sorry, I was taking a break from notifications. I've checked the files now. I'll finish my part tonight.", "start": 16.0, "dur": 6.406}, {"id": "41.06-1", "who": "narr", "text": "Disconnecting can help restore focus and reduce distractions. But a digital detox works best when we plan around important responsibilities and communicate our availability.", "start": 23.192, "dur": 9.827}]}, "s4b": {"file": "s4b.mp4", "duration": 28.75, "lines": [{"id": "42.01-1", "who": "alex", "text": "Okay. Social media: muted. Project chat: available. Games: not today, my friend.", "start": 0.5, "dur": 4.471}, {"id": "42.02-1", "who": "group", "text": "Can you check this section?", "start": 6.858, "dur": 2.213}, {"id": "42.04-1", "who": "alex", "text": "Respond, close, study. Respond, close, study. Look at me, becoming responsible!", "start": 12.967, "dur": 4.148}, {"id": "42.05-1", "who": "narr", "text": "Setting boundaries can help us use technology intentionally. Instead of avoiding the digital world entirely, Alex learns to prioritize what matters and minimize distractions.", "start": 18.108, "dur": 9.827}]}, "l3": {"file": "l3.mp4", "duration": 6.0, "lines": []}, "s5": {"file": "s5.mp4", "duration": 62.458, "lines": [{"id": "5.01-1", "who": "alex", "text": "I think communication and collaboration are essential in group projects. Everyone should contribute ideas!", "start": 1.4, "dur": 5.116}, {"id": "5.02-1", "who": "sam", "text": "Alex, you're really good at expressing your thoughts. Would you like to speak during our campus forum tomorrow?", "start": 7.617, "dur": 6.406}, {"id": "5.03-1", "who": "alex", "text": "ABSOLUTELY! LET'S DO THIS!", "start": 14.942, "dur": 1.89}, {"id": "5.05-1", "who": "alex", "text": "Good morning, everyone. So... communication is...", "start": 21.3, "dur": 2.535}, {"id": "5.07-1", "who": "alex", "text": "Why is my Wi-Fi connection stronger than my confidence?", "start": 29.125, "dur": 3.503}, {"id": "5.08-1", "who": "sam", "text": "You seem so confident online! What happened today?", "start": 34.133, "dur": 3.181}, {"id": "5.09-1", "who": "alex", "text": "My online personality was available. My real-life personality is currently under maintenance.", "start": 38.133, "dur": 4.471}, {"id": "5.10-1", "who": "alex", "text": "I could try again. But what if I embarrass myself?", "start": 44.008, "dur": 3.826}, {"id": "5.11-1", "who": "narr", "text": "Alex feels confident online but struggles with face-to-face communication. The invitation presents an opportunity to grow, but Alex also recognizes personal limits.", "start": 48.717, "dur": 9.1}, {"id": "5.12-1", "who": "narr", "text": "What should Alex do?", "start": 58.508, "dur": 2.555}]}, "s5a": {"file": "s5a.mp4", "duration": 33.917, "lines": [{"id": "51.01-1", "who": "alex", "text": "Okay... I may be nervous, but I still have something worth sharing.", "start": 0.6, "dur": 4.471}, {"id": "51.03-1", "who": "sam", "text": "That was actually a great point!", "start": 8.675, "dur": 2.535}, {"id": "51.04-1", "who": "alex", "text": "Wait. I did it?!", "start": 11.908, "dur": 1.89}, {"id": "51.06-1", "who": "alex", "text": "Okay. The chair did not do as well as I did.", "start": 18.108, "dur": 4.148}, {"id": "51.07-1", "who": "narr", "text": "Taking opportunities can help us develop confidence and discover abilities we didn't know we had. But growth should involve preparation, support, and realistic expectations.", "start": 23.275, "dur": 9.827}]}, "s5b": {"file": "s5b.mp4", "duration": 34.458, "lines": [{"id": "52.02-1", "who": "alex", "text": "I think the digital self can help us express things we may struggle to say in real life.", "start": 3.8, "dur": 6.406}, {"id": "52.03-1", "who": "mia", "text": "That was good! Try saying it a little louder.", "start": 11.008, "dur": 3.503}, {"id": "52.04-1", "who": "alex", "text": "Okay. Again.", "start": 15.5, "dur": 1.45}, {"id": "52.06-1", "who": "narr", "text": "Taking smaller steps can help develop confidence while respecting personal comfort. Declining one opportunity doesn't mean refusing to grow. What matters is continuing to develop rather than avoiding every challenge.", "start": 21.65, "dur": 12.009}]}, "l4": {"file": "l4.mp4", "duration": 6.0, "lines": []}, "m1a": {"file": "m1a.mp4", "duration": 3.0, "lines": []}, "m1b": {"file": "m1b.mp4", "duration": 3.0, "lines": []}, "m2a": {"file": "m2a.mp4", "duration": 3.0, "lines": []}, "m2b": {"file": "m2b.mp4", "duration": 3.0, "lines": []}, "m3a": {"file": "m3a.mp4", "duration": 3.0, "lines": []}, "m3b": {"file": "m3b.mp4", "duration": 3.0, "lines": []}, "m4a": {"file": "m4a.mp4", "duration": 3.0, "lines": []}, "m4b": {"file": "m4b.mp4", "duration": 3.0, "lines": []}, "s6": {"file": "s6.mp4", "duration": 145.75, "lines": [{"id": "6.01-1", "who": "narr", "text": "Through four decisions, Alex faced different challenges in the digital world.", "start": 0.4, "dur": 5.1}, {"id": "6.02-1", "who": "narr", "text": "The need for validation. The freedom to express. The responsibility to connect. And the challenge of understanding who we are, both online and offline.", "start": 6.217, "dur": 9.827}, {"id": "6.03-1", "who": "narr", "text": "But there's something important about every decision.", "start": 16.858, "dur": 3.645}, {"id": "6.04-1", "who": "narr", "text": "Sometimes, the best choice isn't the one that looks perfect on the screen. It's the one that reflects our values, respects others, and helps us grow.", "start": 21.217, "dur": 10.555}, {"id": "6.05-1", "who": "alex", "text": "I used to think I had to impress people online, share everything I felt, stay connected every second, and act like a completely different person.", "start": 32.467, "dur": 8.665}, {"id": "6.06-1", "who": "alex", "text": "But now, I realize that being online isn't automatically good or bad. It depends on how I use it.", "start": 41.842, "dur": 6.729}, {"id": "6.07-1", "who": "alex", "text": "I can celebrate my achievements without depending on likes.", "start": 49.258, "dur": 3.503}, {"id": "6.08-1", "who": "alex", "text": "I can express myself while respecting privacy.", "start": 53.342, "dur": 2.858}, {"id": "6.09-1", "who": "alex", "text": "I can disconnect without neglecting my responsibilities.", "start": 56.8, "dur": 2.858}, {"id": "6.10-1", "who": "alex", "text": "And I can use the confidence I find online to become more confident in real life.", "start": 60.258, "dur": 5.761}, {"id": "6.11-1", "who": "alex", "text": "My digital self is part of who I am. But it isn't the whole story.", "start": 67.9, "dur": 5.439}, {"id": "6.12-1", "who": "mia", "text": "Hey, Alex! Ready for our study session?", "start": 75.525, "dur": 2.858}, {"id": "6.13-1", "who": "alex", "text": "Ready! But no scrolling this time.", "start": 79.175, "dur": 2.535}, {"id": "6.14-1", "who": "alex", "text": "Unless it's an important notification.", "start": 83.125, "dur": 2.213}, {"id": "6.15-1", "who": "sam", "text": "What counts as important?", "start": 86.133, "dur": 1.89}, {"id": "6.17-1", "who": "alex", "text": "...Define important.", "start": 91.725, "dur": 1.45}, {"id": "6.19-1", "who": "narr", "text": "Understanding the self means recognizing every part of who we are, including our digital identity.", "start": 97.775, "dur": 6.555}, {"id": "6.20-1", "who": "narr", "text": "Technology gives us the power to connect, express, learn, and discover. But we must also learn to protect our privacy, respect others, maintain balance, and stay true to ourselves.", "start": 104.925, "dur": 11.645}, {"id": "6.21-1", "who": "narr", "text": "Our digital identity is something we shape every day through our choices.", "start": 117.175, "dur": 5.464}, {"id": "6.22-1", "who": "narr", "text": "So, the next time you post, comment, scroll, share, or connect...", "start": 123.258, "dur": 5.1}, {"id": "6.23-1", "who": "narr", "text": "Ask yourself: Does this reflect the person I want to become?", "start": 129.067, "dur": 5.1}]}};
+const DEC = {
+  1: {prompt: 'Choose A or B. But before we continue, think about this: Is sharing something you\'re proud of an act of healthy self-expression, or can it become a way of seeking external validation?',
+      A: {t: 'Share the win', icon: 'share'}, B: {t: 'Keep it personal', icon: 'lock'}, out: {A: 's2a', B: 's2b'}},
+  2: {prompt: 'Choose A or B. Consider this: Public accountability can help prevent others from repeating harmful behavior, but it can also escalate conflict. A private conversation may encourage understanding, but could it allow the behavior to go unaddressed by others?',
+      A: {t: 'Call it out', icon: 'mega'}, B: {t: 'Handle it privately', icon: 'dm'}, out: {A: 's3a', B: 's3b'}},
+  3: {prompt: 'Choose A or B. Think about this: A digital break can improve focus and well-being, but complete disconnection may interfere with responsibilities. Is balance about disconnecting completely, or learning to control how and when we connect?',
+      A: {t: 'Go full offline', icon: 'power'}, B: {t: 'Stay connected, set limits', icon: 'sliders'}, out: {A: 's4a', B: 's4b'}},
+  4: {prompt: 'Choose A or B. Consider this: Growth often requires stepping outside our comfort zone, but forcing ourselves into situations before we\'re ready may be overwhelming. Does confidence come from taking the leap, or gradually building the skills to take it?',
+      A: {t: 'Take the opportunity', icon: 'mic'}, B: {t: 'Grow at my own pace', icon: 'sprout'}, out: {A: 's5a', B: 's5b'}}
+};
+const ICONS = {
+  share: '<rect x="13" y="4" width="22" height="40" rx="6" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M24 32c-6-4-8.5-7-8.5-10a4.2 4.2 0 0 1 8.5-1 4.2 4.2 0 0 1 8.5 1c0 3-2.5 6-8.5 10z" fill="currentColor"/>',
+  lock: '<path d="M15 21v-5a9 9 0 0 1 18 0v5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><rect x="8" y="20" width="32" height="23" rx="8" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M24 38c-5-3.2-7.2-5.6-7.2-8.2a3.6 3.6 0 0 1 7.2-1 3.6 3.6 0 0 1 7.2 1c0 2.6-2.2 5-7.2 8.2z" fill="currentColor"/>',
+  mega: '<path d="M8 20h8l18-10v28L16 28H8z" fill="#fff" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 28l3 10h6l-3-10" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M39 17c3 3 3 11 0 14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>',
+  dm: '<path d="M6 10h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H18l-8 7v-7H6a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="#fff" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="13" cy="21" r="2.6" fill="currentColor"/><circle cx="20" cy="21" r="2.6" fill="currentColor"/><circle cx="27" cy="21" r="2.6" fill="currentColor"/>',
+  power: '<path d="M24 6v16" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M14 13a14 14 0 1 0 20 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+  sliders: '<path d="M8 14h32M8 34h32" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="18" cy="14" r="5.5" fill="#fff" stroke="currentColor" stroke-width="3.5"/><circle cx="31" cy="34" r="5.5" fill="#fff" stroke="currentColor" stroke-width="3.5"/>',
+  mic: '<rect x="17" y="4" width="14" height="24" rx="7" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>',
+  sprout: '<path d="M24 44V24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M24 26C24 16 17 10 7 10c0 10 7 16 17 16zM24 22c0-8 6-13 15-13 0 8-6 13-15 13z" fill="#fff" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>'
+};
+const FLOW = {s1: {label: 'Scene 1–2', next: 'dec:1'}, s2a: {label: 'Outcome 1A', next: 'l1'}, s2b: {label: 'Outcome 1B', next: 'l1'}, l1: {label: 'Lesson 1', next: 's3'},
+  s3: {label: 'Scene 3', next: 'dec:2'}, s3a: {label: 'Outcome 2A', next: 'l2'}, s3b: {label: 'Outcome 2B', next: 'l2'}, l2: {label: 'Lesson 2', next: 's4'},
+  s4: {label: 'Scene 4', next: 'dec:3'}, s4a: {label: 'Outcome 3A', next: 'l3'}, s4b: {label: 'Outcome 3B', next: 'l3'}, l3: {label: 'Lesson 3', next: 's5'},
+  s5: {label: 'Scene 5', next: 'dec:4'}, s5a: {label: 'Outcome 4A', next: 'l4'}, s5b: {label: 'Outcome 4B', next: 'l4'}, l4: {label: 'Lesson 4', next: 'montage'},
+  s6: {label: 'Scene 6 (finale)', next: 'end'}};
+for (const k of ['1', '2', '3', '4']) for (const c of ['a', 'b']) FLOW['m' + k + c] = {label: 'Montage ' + k + c.toUpperCase(), next: 'montage', hide: true};
+
+const $ = s => document.querySelector(s);
+const store = {get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }};
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); }); }
+const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+let fdb = null;
+async function initFirebase() {
+  if (!CONFIG.firebase) return null;
+  try { await loadScript(FB + 'firebase-app-compat.js'); await loadScript(FB + 'firebase-database-compat.js'); if (!firebase.apps.length) firebase.initializeApp(CONFIG.firebase); fdb = firebase.database(); return fdb; }
+  catch (e) { console.warn(e); return null; }
+}
+if (location.hash === '#vote') voterView(); else presenterView();
+
+/* ================= PHONE VOTE VIEW ================= */
+function voterView() {
+  document.body.classList.add('voter'); $('#voter').classList.remove('hidden');
+  const main = $('#vmain');
+  let vid = store.get('bts-voter', ''); if (!vid) { vid = 'v' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); store.set('bts-voter', vid); }
+  let mine = {}; try { mine = JSON.parse(store.get('bts-mine', '{}')) || {}; } catch (e) {}
+  let st = null, err = '';
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const waiting = (title, sub) => { const w = el('div', 'vwait'), i = el('div'), d = el('div', 'dots'); d.append(el('i'), el('i'), el('i')); i.append(d, el('h2', '', title), el('p', '', sub)); w.append(i); return w; };
+  function render() {
+    main.replaceChildren();
+    if (!CONFIG.firebase) return main.append(waiting('VOTING ISN\'T CONNECTED YET', 'Ask the presenter to finish the Firebase setup.'));
+    if (!fdb) return main.append(waiting('CONNECTING…', 'Hang on a second.'));
+    if (!st || !st.round) return main.append(waiting('WATCH THE SCREEN…', 'The buttons appear here when a vote opens.'));
+    if (!st.open) return main.append(st.result ? waiting('THE CLASS CHOSE ' + st.result + '!', String((st.result === 'A' ? st.aT : st.bT) || '') + ' Watch the screen…') : waiting('VOTING CLOSED', 'Eyes on the screen!'));
+    const pick = mine[st.round];
+    main.append(el('h1', 'vq', 'What should Alex do?'));
+    for (const k of ['A', 'B']) {
+      const b = el('button', 'vbtn ' + k.toLowerCase() + (pick === k ? ' on' : pick ? ' off' : '')); b.type = 'button';
+      b.append(el('span', 'l', k), el('span', 't', k === 'A' ? st.aT : st.bT));
+      if (pick === k) b.append(el('span', 'ck', 'Your vote'));
+      b.addEventListener('click', () => vote(k)); main.append(b);
+    }
+    main.append(el('div', 'vok', pick ? 'Vote received. You can change it until voting closes.' : 'Voting is open.'));
+    if (err) main.append(el('div', 'verr', err));
+  }
+  function vote(k) {
+    if (!st || !st.open || !fdb) return; const round = st.round;
+    mine[round] = k; store.set('bts-mine', JSON.stringify(mine)); err = ''; render();
+    fdb.ref('live/votes/' + round + '/' + vid).set(k).catch(e => { err = 'Your vote didn\'t go through. Try again. (' + e.code + ')'; delete mine[round]; render(); });
+  }
+  render();
+  if (!CONFIG.firebase) return;
+  initFirebase().then(db => {
+    if (!db) return main.replaceChildren(waiting('CAN\'T REACH VOTING', 'Check your internet and reload.'));
+    render(); db.ref('live/state').on('value', s => { st = s.val(); render(); }, e => { err = 'Can\'t read the vote (' + e.code + ').'; render(); });
+  });
+}
+
+/* ================= PRESENTER VIEW ================= */
+function presenterView() {
+  $('#wrap').classList.remove('hidden');
+  const stage = $('#stage'), bar = $('#bar'), video = $('#vid');
+  function fit() {
+    const bh = document.body.classList.contains('nobar') ? 0 : bar.offsetHeight;
+    const w = Math.floor(Math.min(innerWidth, (innerHeight - bh) * 16 / 9));
+    stage.style.width = w + 'px'; stage.style.height = Math.floor(w * 9 / 16) + 'px'; stage.style.setProperty('--u', (w / 100) + 'px');
+  }
+  addEventListener('resize', fit); new ResizeObserver(fit).observe(bar); fit();
+
+  let seg = null, started = false, curDec = null, mqueue = [];
+  const choices = {};
+  function note(m) { const n = $('#note'); n.textContent = m; n.classList.remove('hidden'); clearTimeout(note.t); note.t = setTimeout(() => n.classList.add('hidden'), 6000); }
+
+  /* ----- voices (ElevenLabs, cached in this browser) ----- */
+  const model = () => store.get('bts-model', 'eleven_multilingual_v2'), apiKey = () => store.get('bts-key', '');
+  let dbp = null;
+  function idb() { if (dbp) return dbp; dbp = new Promise((res, rej) => { try { const r = indexedDB.open('bts-voices', 1); r.onupgradeneeded = () => r.result.createObjectStore('clips'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return dbp; }
+  async function cacheGet(k) { try { const d = await idb(); return await new Promise(res => { const q = d.transaction('clips').objectStore('clips').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
+  async function cachePut(k, v) { try { const d = await idb(); d.transaction('clips', 'readwrite').objectStore('clips').put(v, k); } catch (e) {} }
+  const voiceOf = who => (CAST[who] || CAST.narr).el;
+  const clipKey = ln => voiceOf(ln.who) + '|' + model() + '|' + ln.text;
+  async function getClip(ln, fetchIfMissing = true) {
+    const k = clipKey(ln); let b = await cacheGet(k); if (b || !fetchIfMissing) return b;
+    if (!apiKey()) return null;
+    const settings = model() === 'eleven_v3' ? {stability: .5} : {stability: .45, similarity_boost: .8, style: .3};
+    const r = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + voiceOf(ln.who) + '?output_format=mp3_44100_128', {method: 'POST', headers: {'xi-api-key': apiKey(), 'Content-Type': 'application/json', 'Accept': 'audio/mpeg'}, body: JSON.stringify({text: ln.text, model_id: model(), voice_settings: settings})});
+    if (!r.ok) { let m = 'HTTP ' + r.status; try { const j = await r.json(); m += ': ' + ((j.detail && (j.detail.message || j.detail.status)) || JSON.stringify(j)); } catch (e) {} throw new Error(m); }
+    b = await r.blob(); cachePut(k, b); return b;
+  }
+  const urls = new Map();
+  async function voiceUrl(ln) { if (urls.has(ln.id)) return urls.get(ln.id); const b = await getClip(ln, false); if (!b) return null; const u = URL.createObjectURL(b); urls.set(ln.id, u); return u; }
+  let vAudio = null, played = new Set();
+  function stopVoice() { if (vAudio) { vAudio.pause(); vAudio = null; } video.volume = 1; }
+  async function voiceTick() {
+    if (!seg || video.paused) return;
+    const t = video.currentTime;
+    for (const ln of SEGS[seg].lines) {
+      if (played.has(ln.id) || t < ln.start || t > ln.start + ln.dur) continue;
+      played.add(ln.id);
+      const u = await voiceUrl(ln); if (!u) continue;
+      stopVoice(); vAudio = new Audio(u); video.volume = .55;
+      vAudio.onended = () => { video.volume = 1; vAudio = null; };
+      vAudio.play().catch(() => {});
+    }
+  }
+  setInterval(voiceTick, 60);
+
+  /* ----- playback ----- */
+  function playSeg(id, from = 0) {
+    stopVoice(); seg = id; played = new Set(SEGS[id].lines.filter(l => l.start < from).map(l => l.id));
+    $('#dec').classList.add('hidden'); $('#endc').classList.add('hidden'); $('#winBanner').classList.add('hidden');
+    $('#jump').value = id;
+    if (!video.src.endsWith(SEGS[id].file)) video.src = CONFIG.videoDir + SEGS[id].file;
+    video.currentTime = from;
+    video.play().then(() => setBtn(), () => setBtn());
+  }
+  function setBtn() { $('#bPlay').textContent = video.paused ? 'Play' : 'Pause'; }
+  video.addEventListener('play', setBtn); video.addEventListener('pause', setBtn);
+  video.addEventListener('error', () => note('Could not load ' + (seg ? SEGS[seg].file : 'video') + '. Is the videos folder next to index.html?'));
+  video.addEventListener('ended', () => {
+    stopVoice();
+    const nx = FLOW[seg].next;
+    if (nx.startsWith('dec:')) openDecision(+nx.slice(4));
+    else if (nx === 'montage') { if (!seg.startsWith('m')) mqueue = [1, 2, 3, 4].map(n => 'm' + n + (choices[n] || 'A').toLowerCase()); const m = mqueue.shift(); playSeg(m || 's6'); }
+    else if (nx === 'end') { $('#endc').classList.remove('hidden'); $('#endChoice').textContent = [1, 2, 3, 4].filter(n => choices[n]).map(n => n + ': ' + DEC[n][choices[n]].t).join('   ·   '); }
+    else playSeg(nx);
+  });
+  function togglePlay() { if (!started) return begin('s1'); if (!$('#dec').classList.contains('hidden') || !$('#endc').classList.contains('hidden')) return; if (video.paused) { video.play(); if (vAudio) vAudio.play(); } else { video.pause(); if (vAudio) vAudio.pause(); } }
+  function skipLine() { if (!seg || video.paused && video.ended) return; const t = video.currentTime; const nx = SEGS[seg].lines.find(l => l.start > t + 0.2); stopVoice(); video.currentTime = nx ? Math.max(0, nx.start - 0.2) : Math.max(0, video.duration - 0.5); }
+  function restart() { if (seg) playSeg(seg, 0); }
+  function begin(id) { started = true; $('#start').classList.add('hidden'); playSeg(id); }
+
+  /* ----- voting ----- */
+  let round = null, votesRef = null, counts = {A: 0, B: 0}, voteOpen = false, qrFor = '';
+  const voteUrl = () => store.get('bts-voteurl', '') || (location.href.split('#')[0] + '#vote');
+  function drawQR() { const u = voteUrl(); if (qrFor === u) return; qrFor = u; const box = $('#qr'); box.replaceChildren(); try { new QRCode(box, {text: u, width: 320, height: 320, correctLevel: QRCode.CorrectLevel.M}); } catch (e) { box.textContent = 'QR unavailable'; } }
+  function updateVotes() {
+    const tot = counts.A + counts.B;
+    $('#aCnt').textContent = String(counts.A); $('#bCnt').textContent = String(counts.B);
+    $('#aBar').style.width = (tot ? counts.A / tot * 100 : 0) + '%'; $('#bBar').style.width = (tot ? counts.B / tot * 100 : 0) + '%';
+    $('#votes').textContent = 'A ' + counts.A + ' · B ' + counts.B;
+    if (voteOpen) $('#decStatus').textContent = fdb ? 'Voting open · ' + tot + (tot === 1 ? ' vote' : ' votes') : 'Presenter picks';
+  }
+  async function openDecision(n) {
+    const d = DEC[n]; curDec = n; counts = {A: 0, B: 0}; voteOpen = true; round = 'd' + n + '-' + Date.now().toString(36);
+    $('#decPill').textContent = 'DECISION #' + n; $('#aT').textContent = d.A.t; $('#bT').textContent = d.B.t;
+    $('#optA .stk').innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true">' + ICONS[d.A.icon] + '</svg>'; $('#optB .stk').innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true">' + ICONS[d.B.icon] + '</svg>';
+    $('#optA').className = 'opt a'; $('#optB').className = 'opt b'; $('#winBanner').classList.add('hidden'); $('#dec').classList.remove('hidden');
+    drawQR();
+    if (fdb) {
+      fdb.ref('live/state').set({open: true, round, decision: n, aT: d.A.t, bT: d.B.t, result: null}).catch(e => note('Firebase: ' + e.code));
+      votesRef = fdb.ref('live/votes/' + round);
+      votesRef.on('value', s => { const v = s.val() || {}, c = {A: 0, B: 0}; for (const k in v) if (v[k] === 'A' || v[k] === 'B') c[v[k]]++; if (voteOpen) { counts = c; updateVotes(); } });
+    }
+    updateVotes();
+    const u = await voiceUrl({id: 'dec' + n, who: 'narr', text: d.prompt});
+    if (u && curDec === n) { stopVoice(); vAudio = new Audio(u); vAudio.play().catch(() => {}); }
+  }
+  function endVote() {
+    if (curDec == null || !voteOpen) return; voteOpen = false;
+    if (votesRef) { votesRef.off(); votesRef = null; } if (fdb) fdb.ref('live/state').update({open: false});
+    if (counts.A === counts.B) { $('#decStatus').textContent = 'Tie! Presenter, pick A or B'; return; }
+    resolve(counts.A > counts.B ? 'A' : 'B');
+  }
+  function resolve(ch) {
+    if (curDec == null) return; voteOpen = false;
+    if (votesRef) { votesRef.off(); votesRef = null; } if (fdb) fdb.ref('live/state').update({open: false, result: ch});
+    const d = DEC[curDec]; choices[curDec] = ch; stopVoice();
+    $('#optA').className = 'opt a ' + (ch === 'A' ? 'win' : 'lose'); $('#optB').className = 'opt b ' + (ch === 'B' ? 'win' : 'lose');
+    const wb = $('#winBanner'); wb.textContent = 'The class chose ' + ch + '!'; wb.style.setProperty('--wc', ch === 'A' ? '#8ccdf7' : '#ffbf96'); wb.classList.remove('hidden');
+    $('#decStatus').textContent = 'Final: A ' + counts.A + ' · B ' + counts.B;
+    curDec = null; setTimeout(() => playSeg(d.out[ch]), 2800);
+  }
+
+  /* ----- controls ----- */
+  const jump = $('#jump');
+  for (const [id, f] of Object.entries(FLOW)) {
+    if (f.hide) continue;
+    const o = document.createElement('option'); o.value = id; o.textContent = f.label; jump.append(o);
+    if (f.next.startsWith('dec:')) { const d = document.createElement('option'); d.value = f.next; d.textContent = 'Decision #' + f.next.slice(4) + ' (vote)'; jump.append(d); }
+    if (id === 'l4') { const d = document.createElement('option'); d.value = 'montage'; d.textContent = 'Finale montage'; jump.append(d); }
+  }
+  jump.addEventListener('change', () => { started = true; $('#start').classList.add('hidden'); const v = jump.value;
+    if (v.startsWith('dec:')) { const n = +v.slice(4), pre = Object.keys(FLOW).find(k => FLOW[k].next === v); stopVoice(); seg = pre; $('#endc').classList.add('hidden'); video.src = CONFIG.videoDir + SEGS[pre].file; video.addEventListener('loadedmetadata', function f() { video.removeEventListener('loadedmetadata', f); video.currentTime = Math.max(0, video.duration - 0.05); }); openDecision(n); }
+    else if (v === 'montage') { mqueue = [1, 2, 3, 4].map(n => 'm' + n + (choices[n] || 'A').toLowerCase()); playSeg(mqueue.shift()); }
+    else playSeg(v); jump.blur(); });
+  $('#start').addEventListener('click', () => begin('s1'));
+  $('#bPlay').addEventListener('click', togglePlay); $('#bSkip').addEventListener('click', skipLine); $('#bRestart').addEventListener('click', restart);
+  $('#bEnd').addEventListener('click', endVote); $('#bPA').addEventListener('click', () => resolve('A')); $('#bPB').addEventListener('click', () => resolve('B'));
+  const full = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
+  $('#bFull').addEventListener('click', full);
+  addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,select,textarea') || !$('#set').classList.contains('hidden')) return;
+    const k = e.key.toLowerCase();
+    if (k === ' ') { e.preventDefault(); togglePlay(); } else if (k === 'arrowright') skipLine(); else if (k === 'r') restart(); else if (k === 'f') full();
+    else if (k === 'h') { document.body.classList.toggle('nobar'); fit(); } else if (k === 'a') resolve('A'); else if (k === 'b') resolve('B'); else if (k === 'e') endVote();
+  });
+
+  /* ----- settings ----- */
+  const allLines = () => { const out = []; for (const s of Object.values(SEGS)) out.push(...s.lines); for (const [n, d] of Object.entries(DEC)) out.push({id: 'dec' + n, who: 'narr', text: d.prompt}); return out; };
+  function openSet() {
+    $('#sKey').value = apiKey(); $('#sModel').value = model(); $('#sUrl').value = store.get('bts-voteurl', '');
+    const L = allLines(), chars = L.reduce((n, l) => n + l.text.length, 0);
+    $('#sChars').textContent = L.length + ' lines, about ' + chars.toLocaleString() + ' characters (roughly that many credits on v2, less on Flash). Each line is paid for once, then saved in this browser.';
+    $('#sFb').textContent = CONFIG.firebase ? (fdb ? 'Firebase is connected. Phones can vote with the QR code.' : 'Firebase config found, but the connection failed.') : 'Not set up yet: paste your Firebase config at the top of index.html. Until then, use Pick A / Pick B.';
+    const t = $('#sLines'); t.replaceChildren();
+    for (const l of L) { const tr = document.createElement('tr'); for (const v of [l.id, (CAST[l.who] || {name: l.who}).name, l.text]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); } t.append(tr); }
+    $('#set').classList.remove('hidden');
+  }
+  $('#bSet').addEventListener('click', openSet); $('#sClose').addEventListener('click', () => $('#set').classList.add('hidden'));
+  $('#sSave').addEventListener('click', () => { store.set('bts-key', $('#sKey').value.trim()); store.set('bts-model', $('#sModel').value); urls.clear(); $('#prog').textContent = 'Saved.'; });
+  $('#sUrlSave').addEventListener('click', () => { store.set('bts-voteurl', $('#sUrl').value.trim()); qrFor = ''; $('#prog').textContent = 'Vote link saved.'; });
+  $('#sCopy').addEventListener('click', () => navigator.clipboard.writeText(voteUrl()).then(() => $('#prog').textContent = 'Copied: ' + voteUrl(), () => $('#prog').textContent = voteUrl()));
+  $('#sPrep').addEventListener('click', async () => {
+    store.set('bts-key', $('#sKey').value.trim()); store.set('bts-model', $('#sModel').value); urls.clear();
+    if (!apiKey()) { $('#prog').textContent = 'Enter your ElevenLabs API key first.'; return; }
+    const L = allLines(); let ok = 0, fail = 0, msg = '';
+    for (const l of L) { $('#prog').textContent = 'Preparing ' + (ok + fail + 1) + ' of ' + L.length + ' (' + (CAST[l.who] || {name: l.who}).name + ')'; try { await getClip(l); ok++; } catch (e) { fail++; msg = e.message; if (/401|quota|credit/i.test(msg)) break; } }
+    $('#prog').textContent = 'Done: ' + ok + ' ready' + (fail ? ', ' + fail + ' failed (' + msg + ')' : '. All voices are saved in this browser.');
+  });
+  const conn = $('#conn');
+  if (CONFIG.firebase) {
+    conn.lastChild.textContent = 'Phones: connecting…';
+    initFirebase().then(db => {
+      if (!db) { conn.className = 'bad'; conn.lastChild.textContent = 'Phones: failed'; return; }
+      db.ref('.info/connected').on('value', s => { const on = !!s.val(); conn.className = on ? 'ok' : 'bad'; conn.lastChild.textContent = on ? 'Phones: connected' : 'Phones: offline'; });
+      db.ref('live/state').set({open: false, round: null});
+    });
+  }
+}
+}
+</script>
+</body>
+</html>
