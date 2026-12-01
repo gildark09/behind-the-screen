@@ -77,6 +77,42 @@ body.nonames .opt .nm,body.nonames .tk-names{display:none}
 .tk-names{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.5)}
 .tk-names .chip{background:#f1e9dc}
 .tk-names .chip.hot{background:#ffd36a;transform:scale(1.25)}
+#poll{position:absolute;inset:0;background:rgba(8,8,14,.86);display:grid;place-items:center;text-align:center;padding:5%}
+.pl{width:100%;max-width:calc(var(--u)*90)}
+#plQ{font-family:"Fredoka",ui-rounded,system-ui,sans-serif;font-weight:600;font-size:calc(var(--u)*4.4);line-height:1.1;margin:calc(var(--u)*1.6) 0 calc(var(--u)*2.6)}
+.pl-bars{display:flex;flex-direction:column;gap:calc(var(--u)*1.4)}
+.pl-row{display:grid;grid-template-columns:calc(var(--u)*8) 1fr calc(var(--u)*9);align-items:center;gap:calc(var(--u)*1.4);font-family:"Fredoka",ui-rounded,system-ui,sans-serif;font-size:calc(var(--u)*2.6);font-weight:700;text-align:left}
+.pl-row span{text-align:right}
+.pl-bar{height:calc(var(--u)*4);border-radius:999px;background:#2a2a36;overflow:hidden}
+.pl-bar i{display:block;height:100%;width:0;border-radius:999px;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.pl-row.y i{background:#6ee7a0}.pl-row.n i{background:#ff8f8f}
+.pl-foot{display:flex;justify-content:space-between;align-items:center;margin-top:calc(var(--u)*2.4);font-size:calc(var(--u)*1.6);color:#c8d2e6}
+#plGo{border:none;border-radius:999px;padding:.55em 1.5em;font:700 calc(var(--u)*1.6) inherit;cursor:pointer;background:#ffd36a;color:#2b2320}
+#rx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.rxe{position:absolute;bottom:-8%;font-size:calc(var(--u)*4.2);text-align:center;animation:rxUp 3.6s cubic-bezier(.2,.6,.4,1) forwards;filter:drop-shadow(0 calc(var(--u)*.3) calc(var(--u)*.5) rgba(0,0,0,.4))}
+.rxe small{display:block;font-size:calc(var(--u)*.95);font-weight:700;color:#fff;font-family:"Fredoka",ui-rounded,system-ui,sans-serif;text-shadow:0 1px 3px #000}
+@keyframes rxUp{0%{transform:translate(0,0) scale(.5);opacity:0}12%{transform:translate(var(--dx1),-12vh) scale(1.15);opacity:1}100%{transform:translate(var(--dx2),-62vh) scale(.95);opacity:0}}
+.rc{width:100%;max-width:calc(var(--u)*110)}
+.rc h1{font-size:calc(var(--u)*4.6)}
+#rcDecs{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.2);margin:calc(var(--u)*2.2) 0 calc(var(--u)*1.4);text-align:left}
+.rcd{background:#fffaf2;color:#3b2f2c;border-radius:calc(var(--u)*1.8);padding:calc(var(--u)*1) calc(var(--u)*1.4);font-family:"Fredoka",ui-rounded,system-ui,sans-serif}
+.rcd .n{font-size:calc(var(--u)*1.05);letter-spacing:.12em;color:#9a8a80;font-weight:700}
+.rcd .w{font-size:calc(var(--u)*2);font-weight:700;margin:.15em 0 .35em}
+.rcd .bar{display:flex;height:calc(var(--u)*1.1);border-radius:999px;overflow:hidden;background:#eee}
+.rcd .bar i{display:block;height:100%}
+.rcd .p{display:flex;justify-content:space-between;font-size:calc(var(--u)*1.05);margin-top:.3em;color:#6a5a52}
+#rcPolls{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*.8)}
+.rcp{background:#1e1e2a;border-radius:999px;padding:.4em 1em;font-size:calc(var(--u)*1.35)}
+.rcp b{color:#6ee7a0}
+.vrx{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:auto;padding-top:20px}
+.vrx button{font-size:34px;padding:12px 0;border-radius:18px;border:2px solid #2e2e3c;background:#17171f;transition:transform .1s}
+.vrx button:active{transform:scale(.88)}
+.vrx-l{grid-column:1/-1;text-align:center;color:#8a8a9a;font-size:12px;letter-spacing:.15em}
+.vcard{background:#fffaf2;color:#3b2f2c;border-radius:24px;padding:18px;margin-top:6px}
+.vcard h2{font-family:"Fredoka",ui-rounded,system-ui,sans-serif;font-size:26px;margin:0 0 4px}
+.vcard .tag{font-size:15px;color:#8a7a70;margin-bottom:12px}
+.vcard li{list-style:none;padding:8px 0;border-top:1px solid #eadfd2;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.vcard ul{padding:0;margin:0}
 #wheel{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(40,30,60,.92),rgba(5,5,10,.97));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.4)}
 .wh{position:relative;width:calc(var(--u)*40);height:calc(var(--u)*40)}
 #whC{width:100%;height:100%;filter:drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*2) rgba(0,0,0,.6))}
@@ -191,7 +227,18 @@ body.voter{overflow:auto}
         <div class="wh-ptr"></div><canvas id="whC" width="1000" height="1000"></canvas><div class="wh-hub">SPIN</div>
       </div><div id="whWin" class="hidden"></div><div class="wh-btns"><button id="whAgain" type="button">Spin again</button><button id="whClose" type="button">Done</button></div></div>
       </div>
-      <div id="endc" class="card hidden"><div><h1>THANK YOU</h1><p>THE CHOICES YOU MADE</p><small id="endChoice"></small></div></div>
+      <div id="poll" class="hidden"><div class="pl">
+        <div class="tk-pill">ME TOO? · ANSWER ON YOUR PHONE</div>
+        <h2 id="plQ">Have you ever…?</h2>
+        <div class="pl-bars"><div class="pl-row y"><b>Yes</b><div class="pl-bar"><i id="plYB"></i></div><span id="plYP">0%</span></div>
+          <div class="pl-row n"><b>No</b><div class="pl-bar"><i id="plNB"></i></div><span id="plNP">0%</span></div></div>
+        <div class="pl-foot"><span id="plCnt">0 answers</span><button id="plGo" type="button">Continue ▶</button></div>
+      </div></div>
+      <div id="rx"></div>
+      <div id="endc" class="card hidden"><div class="rc">
+        <h1>THE CHOICES THAT DEFINE US</h1><p>YOUR CLASS PROFILE</p>
+        <div id="rcDecs"></div><div id="rcPolls"></div>
+        <small id="endChoice">Check your phone for your personal card ✨</small></div></div>
       <div id="start" class="card"><div class="lobby">
         <div class="lob-l"><h1>BEHIND THE SCREEN</h1><p>THE CHOICES THAT DEFINE ME</p>
           <div class="lob-steps"><b>1</b> Scan the QR code with your phone<br><b>2</b> Keep the page open<br><b>3</b> Vote when Alex has to choose</div>
@@ -211,6 +258,7 @@ body.voter{overflow:auto}
     <span class="sep"></span>
     <button id="bEnd">End vote</button>
     <button id="bNames" title="Show or hide voter names (N)">Names: on</button>
+    <button id="bPolls" title="Turn the Me too? polls on or off">Polls: on</button>
     <button id="bPA">Pick A</button>
     <button id="bPB">Pick B</button>
     <span id="votes">A 0 · B 0</span>
@@ -283,6 +331,12 @@ const DEC = {
   4: {prompt: 'Choose A or B. Consider this: Growth often requires stepping outside our comfort zone, but forcing ourselves into situations before we\'re ready may be overwhelming. Does confidence come from taking the leap, or gradually building the skills to take it?',
       A: {t: 'Take the opportunity', icon: 'mic', q: 'take the opportunity to speak'}, B: {t: 'Grow at my own pace', icon: 'sprout', q: 'grow at her own pace'}, out: {A: 's5a', B: 's5b'}}
 };
+const POLLS = [
+  {seg: 's1', sid: '1.07', q: 'Have you ever lost hours scrolling without noticing?', recap: 'have lost hours scrolling'},
+  {seg: 's3', sid: '3.04', q: 'Has someone ever posted a photo of you without asking?', recap: 'had a photo posted without asking'},
+  {seg: 's4', sid: '4.04', q: 'Have you ever tried taking a break from your phone?', recap: 'have tried a phone break'},
+  {seg: 's5', sid: '5.09', q: 'Do you feel more confident online than in person?', recap: 'feel more confident online'}];
+const REACTS = ['😂', '😮', '😬', '❤️'];
 const ICONS = {
   share: '<rect x="13" y="4" width="22" height="40" rx="6" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M24 32c-6-4-8.5-7-8.5-10a4.2 4.2 0 0 1 8.5-1 4.2 4.2 0 0 1 8.5 1c0 3-2.5 6-8.5 10z" fill="currentColor"/>',
   lock: '<path d="M15 21v-5a9 9 0 0 1 18 0v5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><rect x="8" y="20" width="32" height="23" rx="8" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M24 38c-5-3.2-7.2-5.6-7.2-8.2a3.6 3.6 0 0 1 7.2-1 3.6 3.6 0 0 1 7.2 1c0 2.6-2.2 5-7.2 8.2z" fill="currentColor"/>',
@@ -351,11 +405,23 @@ function voterView() {
     if (!fdb) return main.append(waiting('CONNECTING…', 'Hang on a second.'));
     const chg = el('button', 'vchg', 'Hi, ' + name + ' · change name'); chg.type = 'button'; chg.addEventListener('click', () => { joined = false; render(); });
     main.append(chg);
+    if (st && st.end) return main.append(endCard());
+    if (st && st.poll && st.open) {
+      const pick = mine[st.round];
+      main.append(el('h1', 'vq', st.q || 'Me too?'));
+      for (const [k, t] of [['A', 'Yes'], ['B', 'No']]) {
+        const b = el('button', 'vbtn ' + k.toLowerCase() + (pick === k ? ' on' : pick ? ' off' : '')); b.type = 'button';
+        b.append(el('span', 'l', k === 'A' ? '👍' : '👎'), el('span', 't', t)); if (pick === k) b.append(el('span', 'ck', 'Your answer'));
+        b.addEventListener('click', () => vote(k)); main.append(b);
+      }
+      main.append(el('div', 'vok', 'Anonymous: only the totals are shown.'));
+      return;
+    }
     if (st && st.discuss) {
       const mp = mine[st.round];
       return main.append(waiting('DISCUSSION TIME 💬', (mp ? 'You picked ' + mp + ': ' + (mp === 'A' ? st.aT : st.bT) + '. ' : '') + 'Why do you think Alex should ' + (st.q || 'do that') + '? Get ready to share!'));
     }
-    if (!st || !st.round) return main.append(waiting('YOU\'RE IN! 🎬', 'Keep this page open. The buttons appear here when Alex has to choose.'));
+    if (!st || !st.round) { main.append(waiting('YOU\'RE IN! 🎬', 'Keep this page open. The buttons appear here when Alex has to choose.')); return main.append(reactBar()); }
     if (!st.open) return main.append(st.result ? waiting('THE CLASS CHOSE ' + st.result + '!', String((st.result === 'A' ? st.aT : st.bT) || '') + ' Watch the screen…') : waiting('VOTING CLOSED', 'Eyes on the screen!'));
     const pick = mine[st.round];
     main.append(el('h1', 'vq', 'What should Alex do?'));
@@ -367,6 +433,33 @@ function voterView() {
     }
     main.append(el('div', 'vok', pick ? 'Vote received. You can change it until voting closes.' : 'Voting is open.'));
     if (err) main.append(el('div', 'verr', err));
+  }
+  let lastRx = 0, rxN = 0;
+  function reactBar() {
+    const bar = el('div', 'vrx'); bar.append(el('div', 'vrx-l', 'REACT TO THE MOVIE'));
+    REACTS.forEach((e, i) => { const b = el('button', '', e); b.type = 'button'; b.addEventListener('click', () => react(i)); bar.append(b); });
+    return bar;
+  }
+  function react(i) {
+    const now = Date.now(); if (!fdb || now - lastRx < 350) return; lastRx = now;
+    const ref = fdb.ref('live/votes/rx/' + now.toString(36) + '_' + i + '_' + (rxN++) + '_' + keyFor());
+    ref.set('A').then(() => setTimeout(() => ref.remove(), 5000)).catch(() => {});
+    if (navigator.vibrate) navigator.vibrate(15);
+  }
+  function endCard() {
+    const r = st.recap || {}, card = el('div', 'vcard'), ul = el('ul');
+    let voted = 0, same = 0;
+    for (const n of [1, 2, 3, 4]) {
+      const d = r[n]; if (!d) continue;
+      const me = mine[d.round], li = el('li');
+      li.append(el('span', '', n + '. ' + (me ? (me === 'A' ? d.aT : d.bT) : '(no vote)')));
+      if (me) { voted++; if (me === d.ch) same++; li.append(el('b', '', me === d.ch ? '✓ same as class' : '✗ class chose ' + d.ch)); }
+      ul.append(li);
+    }
+    const tag = !voted ? 'Thanks for watching!' : same === voted ? 'In sync with the class 🤝' : same >= voted / 2 ? 'Balanced thinker ⚖️' : 'Independent thinker 🦄';
+    card.append(el('h2', '', name + '\'s card'), el('div', 'tag', voted ? 'You agreed with the class ' + same + ' out of ' + voted + ' times · ' + tag : tag), ul);
+    const w = el('div'); w.append(el('h1', 'vq', 'Your choices ✨'), card, el('p', 'vok', 'Does this reflect the person you want to become?'));
+    return w;
   }
   function vote(k) {
     if (!st || !st.open || !fdb) return; const round = st.round;
@@ -437,6 +530,7 @@ function presenterView() {
   function playSeg(id, from = 0) {
     stopVoice(); seg = id; played = new Set(SEGS[id].lines.filter(l => l.start < from).map(l => l.id));
     $('#dec').classList.add('hidden'); $('#endc').classList.add('hidden'); $('#winBanner').classList.add('hidden'); $('#talk').classList.add('hidden'); talkNext = null;
+    if (pollActive != null) { pollActive = null; $('#poll').classList.add('hidden'); if (pollRef) { pollRef.off(); pollRef = null; } }
     $('#jump').value = id;
     if (!video.src.endsWith(SEGS[id].file)) video.src = CONFIG.videoDir + SEGS[id].file;
     video.currentTime = from;
@@ -451,13 +545,13 @@ function presenterView() {
     if (nx.startsWith('dec:')) openDecision(+nx.slice(4));
     else if (nx.startsWith('talk:')) { const [, n, after] = nx.split(':'); openTalk(+n, after); }
     else if (nx === 'montage') { if (!seg.startsWith('m')) mqueue = [1, 2, 3, 4].map(n => 'm' + n + (choices[n] || 'A').toLowerCase()); const m = mqueue.shift(); playSeg(m || 's6'); }
-    else if (nx === 'end') { $('#endc').classList.remove('hidden'); $('#endChoice').textContent = [1, 2, 3, 4].filter(n => choices[n]).map(n => n + ': ' + DEC[n][choices[n]].t).join('   ·   '); }
+    else if (nx === 'end') showRecap();
     else playSeg(nx);
   });
-  function togglePlay() { if (!started) return begin('s1'); if (talkNext) return closeTalk(); if (!$('#dec').classList.contains('hidden') || !$('#endc').classList.contains('hidden')) return; if (video.paused) { video.play(); if (vAudio) vAudio.play(); } else { video.pause(); if (vAudio) vAudio.pause(); } }
+  function togglePlay() { if (!started) return begin('s1'); if (talkNext) return closeTalk(); if (pollActive != null) return closePoll(); if (!$('#dec').classList.contains('hidden') || !$('#endc').classList.contains('hidden')) return; if (video.paused) { video.play(); if (vAudio) vAudio.play(); } else { video.pause(); if (vAudio) vAudio.pause(); } }
   function skipLine() { if (!seg || video.paused && video.ended) return; const t = video.currentTime; const nx = SEGS[seg].lines.find(l => l.start > t + 0.2); stopVoice(); video.currentTime = nx ? Math.max(0, nx.start - 0.2) : Math.max(0, video.duration - 0.5); }
   function restart() { if (seg) playSeg(seg, 0); }
-  function begin(id) { started = true; $('#start').classList.add('hidden'); playSeg(id); }
+  function begin(id) { pollDone = new Set(); started = true; $('#start').classList.add('hidden'); playSeg(id); }
 
   /* ----- voting ----- */
   let round = null, votesRef = null, counts = {A: 0, B: 0}, voteOpen = false, qrFor = '', curVotes = {}, lastVotes = {}, lastRound = {}, talkNext = null, talkDec = 1;
@@ -480,6 +574,71 @@ function presenterView() {
     if (fdb) fdb.ref('live/state').set({open: false, round: null});
     if (nx === 'montage') { mqueue = [1, 2, 3, 4].map(n => 'm' + n + (choices[n] || 'A').toLowerCase()); playSeg(mqueue.shift()); } else playSeg(nx);
   }
+  /* ----- me too? polls ----- */
+  let pollsOn = store.get('bts-polls', '1') === '1', pollDone = new Set(), pollActive = null, pollRef = null, pollRes = {};
+  const applyPolls = () => { $('#bPolls').textContent = 'Polls: ' + (pollsOn ? 'on' : 'off'); };
+  $('#bPolls').addEventListener('click', () => { pollsOn = !pollsOn; store.set('bts-polls', pollsOn ? '1' : '0'); applyPolls(); }); applyPolls();
+  const pollAt = p => { const L = (SEGS[p.seg] || {lines: []}).lines.filter(l => l.sid === p.sid); if (!L.length) return null; const l = L[L.length - 1]; return l.start + l.dur + 0.15; };
+  video.addEventListener('timeupdate', () => {
+    if (!pollsOn || pollActive != null || !seg || video.paused) return;
+    POLLS.forEach((p, i) => { if (pollActive != null || pollDone.has(i) || p.seg !== seg) return; const t = pollAt(p); if (t != null && video.currentTime >= t) openPoll(i); });
+  });
+  function showPoll(y, n) {
+    const tot = y + n, py = tot ? Math.round(y / tot * 100) : 0, pn = tot ? 100 - py : 0;
+    $('#plYB').style.width = py + '%'; $('#plNB').style.width = pn + '%'; $('#plYP').textContent = py + '%'; $('#plNP').textContent = pn + '%';
+    $('#plCnt').textContent = tot + (tot === 1 ? ' answer' : ' answers');
+  }
+  function openPoll(i) {
+    pollDone.add(i); pollActive = i; video.pause(); stopVoice();
+    const p = POLLS[i], rnd = 'p' + i + '-' + Date.now().toString(36);
+    $('#plQ').textContent = p.q; showPoll(0, 0); pollRes[i] = {y: 0, n: 0}; $('#poll').classList.remove('hidden');
+    if (fdb) {
+      fdb.ref('live/state').set({open: true, poll: true, round: rnd, q: p.q, aT: 'Yes', bT: 'No'});
+      pollRef = fdb.ref('live/votes/' + rnd);
+      pollRef.on('value', s => { const v = s.val() || {}; let y = 0, n = 0; for (const k in v) { if (v[k] === 'A') y++; else if (v[k] === 'B') n++; } pollRes[i] = {y, n}; showPoll(y, n); });
+    }
+  }
+  function closePoll() {
+    if (pollActive == null) return; pollActive = null; $('#poll').classList.add('hidden');
+    if (pollRef) { pollRef.off(); pollRef = null; }
+    if (fdb) fdb.ref('live/state').set({open: false, round: null});
+    video.play().catch(() => {});
+  }
+  $('#plGo').addEventListener('click', closePoll);
+
+  /* ----- live reactions ----- */
+  const pageT0 = Date.now();
+  function floatReact(i, who) {
+    const box = $('#rx'); if (box.childElementCount > 40) return;
+    const e = document.createElement('div'); e.className = 'rxe'; e.textContent = REACTS[i] || '❤️';
+    if (who && showNames) { const sm = document.createElement('small'); sm.textContent = who; e.append(sm); }
+    e.style.left = (62 + Math.random() * 33) + '%';
+    e.style.setProperty('--dx1', (Math.random() * 6 - 3) + 'vw'); e.style.setProperty('--dx2', (Math.random() * 14 - 7) + 'vw');
+    e.addEventListener('animationend', () => e.remove()); box.append(e);
+  }
+
+  /* ----- end recap ----- */
+  function showRecap() {
+    const decs = $('#rcDecs'); decs.replaceChildren(); const recap = {};
+    for (const n of [1, 2, 3, 4]) {
+      const d = DEC[n], ch = choices[n]; if (!ch) continue;
+      const v = lastVotes[n] || {}; let a = 0, b = 0; for (const k in v) { if (v[k] === 'A') a++; else if (v[k] === 'B') b++; }
+      const tot = a + b, pa = tot ? Math.round(a / tot * 100) : (ch === 'A' ? 100 : 0), pb = 100 - pa;
+      recap[n] = {ch, round: lastRound[n] || null, aT: d.A.t, bT: d.B.t};
+      const c = document.createElement('div'); c.className = 'rcd';
+      c.innerHTML = '<div class="n">DECISION ' + n + '</div><div class="w"></div><div class="bar"><i style="width:' + pa + '%;background:#8ccdf7"></i><i style="width:' + pb + '%;background:#ffbf96"></i></div><div class="p"><span></span><span></span></div>';
+      c.querySelector('.w').textContent = (ch === 'A' ? d.A.t : d.B.t);
+      const sp = c.querySelectorAll('.p span'); sp[0].textContent = 'A ' + d.A.t + ' · ' + pa + '%'; sp[1].textContent = pb + '% · B ' + d.B.t;
+      if (!tot) sp[0].textContent = 'Presenter\'s pick';
+      decs.append(c);
+    }
+    const pb = $('#rcPolls'); pb.replaceChildren();
+    POLLS.forEach((p, i) => { const r = pollRes[i]; if (!r || !(r.y + r.n)) return; const c = document.createElement('div'); c.className = 'rcp';
+      const b = document.createElement('b'); b.textContent = Math.round(r.y / (r.y + r.n) * 100) + '%'; c.append(b, document.createTextNode(' ' + p.recap)); pb.append(c); });
+    $('#endc').classList.remove('hidden');
+    if (fdb) fdb.ref('live/state').set({open: false, round: null, end: true, recap});
+  }
+
   /* ----- spin the wheel ----- */
   let wh = null, actx = null;
   const tickSound = (big) => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain();
@@ -534,7 +693,7 @@ function presenterView() {
   }
   const pickSomeone = spin;
   $('#whAgain').addEventListener('click', spin);
-  window.__bts = {openTalk, spin, chips, namesFor, setVotes: (n, v, ch) => { lastVotes[n] = v; choices[n] = ch; }};
+  window.__bts = {openTalk, spin, chips, namesFor, openPoll, showPoll, floatReact, showRecap, setPoll: (i, y, n) => { pollRes[i] = {y, n}; }, setVotes: (n, v, ch) => { lastVotes[n] = v; choices[n] = ch; }};
   $('#whClose').addEventListener('click', () => $('#wheel').classList.add('hidden'));
   $('#tkPick').addEventListener('click', pickSomeone); $('#tkGo').addEventListener('click', closeTalk);
   $('#bNames').addEventListener('click', () => { showNames = !showNames; store.set('bts-names', showNames ? '1' : '0'); applyNames(); });
@@ -638,6 +797,7 @@ function presenterView() {
       if (!db) { conn.className = 'bad'; conn.lastChild.textContent = 'Phones: failed'; return; }
       db.ref('.info/connected').on('value', s => { const on = !!s.val(); conn.className = on ? 'ok' : 'bad'; conn.lastChild.textContent = on ? 'Phones: connected' : 'Phones: offline'; });
       db.ref('live/state').set({open: false, round: null});
+      db.ref('live/votes/rx').on('child_added', s => { const k = s.key, parts = k.split('_'); const ts = parseInt(parts[0], 36); if (!(ts > pageT0 - 3000)) return; floatReact(+parts[1], keyName(parts.slice(3).join('_'))); });
       db.ref('live/votes/lobby').on('value', s => { const v = s.val() || {}, ks = Object.keys(v), n = ks.length; $('#lobbyCount span').textContent = n + (n === 1 ? ' person' : ' people') + ' joined';
         chips($('#lobbyNames'), ks.map(keyName).sort((a, b) => a.localeCompare(b))); });
     });
