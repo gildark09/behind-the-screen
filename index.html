@@ -57,7 +57,21 @@ button{font:inherit;cursor:pointer}
 .card p{font-size:calc(var(--u)*1.6);letter-spacing:.4em;margin:.2em 0;color:#c8d2e6}
 .card .go{display:inline-block;margin-top:calc(var(--u)*3);border:2px solid #f3efe8;font-weight:700;letter-spacing:.2em;font-size:calc(var(--u)*1.6);padding:.5em 1.6em}
 .card small{display:block;margin-top:calc(var(--u)*2);font-size:calc(var(--u)*1.1);color:#9a9aa6;letter-spacing:.02em}
-#start{cursor:pointer}
+#start{cursor:default}
+.lobby{display:grid;grid-template-columns:1.25fr 1fr;gap:calc(var(--u)*4);align-items:center;width:100%;text-align:left}
+.lobby h1{font-size:calc(var(--u)*5.6)}
+.lob-steps{margin-top:calc(var(--u)*2.4);font-size:calc(var(--u)*1.7);line-height:1.9;color:#e8e6f0}
+.lob-steps b{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:#ffd36a;color:#2b2320;margin-right:.6em;font-family:"Fredoka",ui-rounded,system-ui,sans-serif}
+#playBtn{background:#ffd36a;color:#2b2320;border:none;border-radius:999px;cursor:pointer;font-family:inherit;box-shadow:0 calc(var(--u)*.4) 0 #c99a2e}
+#playBtn:hover{filter:brightness(1.06)}
+.lob-r{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.4)}
+.lob-qr{background:#fffaf2;color:#3b2f2c;border-radius:calc(var(--u)*2.2);border:calc(var(--u)*.4) solid #ffe3a6;padding:calc(var(--u)*1.6);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.8);width:calc(var(--u)*30);text-align:center}
+.lob-qr b{font-family:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-size:calc(var(--u)*2.4);letter-spacing:.04em}
+#lobbyQr{width:100%;aspect-ratio:1;display:grid;place-items:center}
+#lobbyQr img,#lobbyQr canvas{width:100%!important;height:auto!important;image-rendering:pixelated}
+#lobbyUrl{font-size:calc(var(--u)*1.05);word-break:break-all;color:#6a5a52}
+#lobbyCount{display:flex;align-items:center;gap:.6em;font-size:calc(var(--u)*2);font-weight:700}
+#lobbyCount i{width:.6em;height:.6em;border-radius:50%;background:#6ee7a0;box-shadow:0 0 .6em #6ee7a0;animation:float 1.4s infinite}
 /* control bar */
 #bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 10px;background:#15151c;border-top:1px solid #262630}
 #bar button,#bar select{min-height:40px;padding:6px 12px;border-radius:8px;border:0;background:#2a2a36;color:#fff;font-weight:500;font-size:14px}
@@ -127,8 +141,14 @@ body.voter{overflow:auto}
         <div id="winBanner" class="hidden"></div>
       </div>
       <div id="endc" class="card hidden"><div><h1>THANK YOU</h1><p>THE CHOICES YOU MADE</p><small id="endChoice"></small></div></div>
-      <div id="start" class="card"><div><h1>BEHIND THE SCREEN</h1><p>THE CHOICES THAT DEFINE ME</p><span class="go">CLICK TO START</span>
-        <small>Space play/pause · → skip line · R restart scene · F fullscreen · H hide controls · A / B pick · E end vote</small></div></div>
+      <div id="start" class="card"><div class="lobby">
+        <div class="lob-l"><h1>BEHIND THE SCREEN</h1><p>THE CHOICES THAT DEFINE ME</p>
+          <div class="lob-steps"><b>1</b> Scan the QR code with your phone<br><b>2</b> Keep the page open<br><b>3</b> Vote when Alex has to choose</div>
+          <button id="playBtn" class="go" type="button">▶ PLAY MOVIE</button>
+          <small>Space play/pause · → skip line · R restart scene · F fullscreen · H hide controls · A / B pick · E end vote</small></div>
+        <div class="lob-r"><div class="lob-qr"><b>SCAN TO JOIN</b><div id="lobbyQr"></div><span id="lobbyUrl"></span></div>
+          <div id="lobbyCount"><i></i><span>0 phones joined</span></div></div>
+      </div></div>
       <div id="note" class="hidden"></div>
     </div>
   </div>
@@ -253,7 +273,7 @@ function voterView() {
     main.replaceChildren();
     if (!CONFIG.firebase) return main.append(waiting('VOTING ISN\'T CONNECTED YET', 'Ask the presenter to finish the Firebase setup.'));
     if (!fdb) return main.append(waiting('CONNECTING…', 'Hang on a second.'));
-    if (!st || !st.round) return main.append(waiting('WATCH THE SCREEN…', 'The buttons appear here when a vote opens.'));
+    if (!st || !st.round) return main.append(waiting('YOU\'RE IN! 🎬', 'Keep this page open. The buttons appear here when Alex has to choose.'));
     if (!st.open) return main.append(st.result ? waiting('THE CLASS CHOSE ' + st.result + '!', String((st.result === 'A' ? st.aT : st.bT) || '') + ' Watch the screen…') : waiting('VOTING CLOSED', 'Eyes on the screen!'));
     const pick = mine[st.round];
     main.append(el('h1', 'vq', 'What should Alex do?'));
@@ -275,6 +295,8 @@ function voterView() {
   if (!CONFIG.firebase) return;
   initFirebase().then(db => {
     if (!db) return main.replaceChildren(waiting('CAN\'T REACH VOTING', 'Check your internet and reload.'));
+    const me = db.ref('live/votes/lobby/' + vid);
+    db.ref('.info/connected').on('value', c => { if (c.val()) { me.onDisconnect().remove(); me.set('A'); } });
     render(); db.ref('live/state').on('value', s => { st = s.val(); render(); }, e => { err = 'Can\'t read the vote (' + e.code + ').'; render(); });
   });
 }
@@ -408,7 +430,11 @@ function presenterView() {
     if (v.startsWith('dec:')) { const n = +v.slice(4), pre = Object.keys(FLOW).find(k => FLOW[k].next === v); stopVoice(); seg = pre; $('#endc').classList.add('hidden'); video.src = CONFIG.videoDir + SEGS[pre].file; video.addEventListener('loadedmetadata', function f() { video.removeEventListener('loadedmetadata', f); video.currentTime = Math.max(0, video.duration - 0.05); }); openDecision(n); }
     else if (v === 'montage') { mqueue = [1, 2, 3, 4].map(n => 'm' + n + (choices[n] || 'A').toLowerCase()); playSeg(mqueue.shift()); }
     else playSeg(v); jump.blur(); });
-  $('#start').addEventListener('click', () => begin('s1'));
+  $('#playBtn').addEventListener('click', e => { e.stopPropagation(); begin('s1'); });
+  (function lobby() {
+    const u = voteUrl(); $('#lobbyUrl').textContent = u.replace(/^https?:\/\//, '');
+    try { new QRCode($('#lobbyQr'), {text: u, width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M}); } catch (e) { $('#lobbyQr').textContent = 'QR unavailable'; }
+  })();
   $('#bPlay').addEventListener('click', togglePlay); $('#bSkip').addEventListener('click', skipLine); $('#bRestart').addEventListener('click', restart);
   $('#bEnd').addEventListener('click', endVote); $('#bPA').addEventListener('click', () => resolve('A')); $('#bPB').addEventListener('click', () => resolve('B'));
   const full = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
@@ -449,6 +475,7 @@ function presenterView() {
       if (!db) { conn.className = 'bad'; conn.lastChild.textContent = 'Phones: failed'; return; }
       db.ref('.info/connected').on('value', s => { const on = !!s.val(); conn.className = on ? 'ok' : 'bad'; conn.lastChild.textContent = on ? 'Phones: connected' : 'Phones: offline'; });
       db.ref('live/state').set({open: false, round: null});
+      db.ref('live/votes/lobby').on('value', s => { const n = s.numChildren(); $('#lobbyCount span').textContent = n + (n === 1 ? ' phone' : ' phones') + ' joined'; });
     });
   }
 }
