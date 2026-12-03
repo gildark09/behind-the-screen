@@ -222,11 +222,11 @@ body.voter{overflow:auto}
         <h2 id="tkQ">Why do you think Alex should …?</h2>
         <div class="tk-cols"><div class="tk-col a"><b id="tkAT">A</b><div class="tk-names" id="tkAN"></div></div><div class="tk-col b"><b id="tkBT">B</b><div class="tk-names" id="tkBN"></div></div></div>
         <div id="tkSpot" class="hidden"></div>
-        <div class="tk-btns"><button id="tkPick" type="button">🎡 Spin the wheel</button><button id="tkGo" type="button">Continue ▶</button></div>
+        <div class="tk-btns"><button id="tkPick" type="button">🎡 Spin winners</button><button id="tkPickO" type="button">🎡 Spin the other side</button><button id="tkGo" type="button">Continue ▶</button></div>
       </div>
       <div id="wheel" class="hidden"><div class="wh">
         <div class="wh-ptr"></div><canvas id="whC" width="1000" height="1000"></canvas><div class="wh-hub">SPIN</div>
-      </div><div id="whWin" class="hidden"></div><div class="wh-btns"><button id="whAgain" type="button">Spin again</button><button id="whClose" type="button">Done</button></div></div>
+      </div><div id="whWin" class="hidden"></div><div class="wh-btns"><button id="whAgain" type="button">Spin again</button><button id="whSwap" type="button">Other side</button><button id="whClose" type="button">Done</button></div></div>
       </div>
       <div id="poll" class="hidden"><div class="pl">
         <div class="tk-pill">ME TOO? · ANSWER ON YOUR PHONE</div>
@@ -645,11 +645,14 @@ function presenterView() {
   const tickSound = (big) => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain();
     o.type = 'square'; o.frequency.value = big ? 520 : 1400; g.gain.setValueAtTime(big ? 0.25 : 0.08, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + (big ? 0.5 : 0.04));
     o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + (big ? 0.5 : 0.05)); } catch (e) {} };
+  let wheelSide = null;
   function wheelEntries() {
     const out = [];
-    for (const c of $('#talk').querySelectorAll('.tk-names .chip')) out.push({n: c.textContent, side: c.closest('.tk-col').classList.contains('a') ? 'A' : 'B'});
+    for (const c of $('#talk').querySelectorAll('.tk-names .chip')) { const sd = c.closest('.tk-col').classList.contains('a') ? 'A' : 'B'; if (!wheelSide || sd === wheelSide) out.push({n: c.textContent, side: sd}); }
     return out;
   }
+  const winSide = () => choices[talkDec] || 'A';
+  const otherSide = () => winSide() === 'A' ? 'B' : 'A';
   function drawWheel(E, ang) {
     const cv = $('#whC'), g = cv.getContext('2d'), R = 490, N = E.length;
     g.clearRect(0, 0, 1000, 1000); g.save(); g.translate(500, 500); g.rotate(ang);
@@ -668,7 +671,7 @@ function presenterView() {
   }
   function spin() {
     let E = wheelEntries();
-    if (!E.length) { const sp = $('#tkSpot'); sp.textContent = 'No votes yet: ask for a volunteer!'; sp.classList.remove('hidden'); return; }
+    if (!E.length) { $('#wheel').classList.add('hidden'); const sp = $('#tkSpot'); sp.textContent = 'Nobody picked ' + (wheelSide || '') + ': ask for a volunteer!'; sp.classList.remove('hidden'); return; }
     if (E.length === 1) E = [E[0], E[0]];
     $('#wheel').classList.remove('hidden'); $('#whWin').classList.add('hidden'); $('.wh-btns').style.visibility = 'hidden';
     const N = E.length, win = Math.floor(Math.random() * N);
@@ -692,11 +695,13 @@ function presenterView() {
     };
     requestAnimationFrame(frame);
   }
-  const pickSomeone = spin;
+  const pickSomeone = () => { wheelSide = winSide(); spin(); };
   $('#whAgain').addEventListener('click', spin);
+  $('#whSwap').addEventListener('click', () => { wheelSide = wheelSide === 'A' ? 'B' : 'A'; spin(); });
+  $('#tkPickO').addEventListener('click', () => { wheelSide = otherSide(); spin(); });
   window.__bts = {openTalk, spin, chips, namesFor, openPoll, showPoll, floatReact, showRecap, setPoll: (i, y, n) => { pollRes[i] = {y, n}; }, setVotes: (n, v, ch) => { lastVotes[n] = v; choices[n] = ch; }};
   $('#whClose').addEventListener('click', () => $('#wheel').classList.add('hidden'));
-  $('#tkPick').addEventListener('click', pickSomeone); $('#tkGo').addEventListener('click', closeTalk);
+  $('#tkPick').addEventListener('click', () => pickSomeone()); $('#tkGo').addEventListener('click', closeTalk);
   $('#bNames').addEventListener('click', () => { showNames = !showNames; store.set('bts-names', showNames ? '1' : '0'); applyNames(); });
   applyNames();
   const voteUrl = () => store.get('bts-voteurl', '') || (location.href.split('#')[0] + '#vote');
